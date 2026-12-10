@@ -47,23 +47,16 @@ The CSV in this repository is an unmodified copy stored via Git LFS.
 2. Click `final_analysis.ipynb`. GitHub renders the notebook with all saved outputs, tables and plots.
 3. If GitHub's preview fails to load (large notebooks sometimes time out), use nbviewer: https://nbviewer.org/github/chaeeun-P/AI_project/blob/main/final_analysis.ipynb
 
-**Run**
-1. Get the code and data, either way:
-   * `git lfs install` then `git clone https://github.com/chaeeun-P/AI_project.git` (Git LFS pulls the 440 MB CSV), or
-   * clone without LFS and download `NF-UNSW-NB15-v2.csv` from the original URL (https://staff.itee.uq.edu.au/marius/NIDS_datasets/), placing it next to the notebook.
+**Run** (tested with **Python 3.11**; 3.10-3.11 recommended)
+1. Get the code and data:
+   1. **Recommended:** download `NF-UNSW-NB15-v2.csv` from the original URL (https://staff.itee.uq.edu.au/marius/NIDS_datasets/) and place it next to the notebook. Clone the code without the LFS file:
+      `GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/chaeeun-P/AI_project.git`
+   2. Or pull the CSV from this repository with Git LFS: `git lfs install`, then `git clone https://github.com/chaeeun-P/AI_project.git`. GitHub limits monthly LFS download bandwidth, so this may fail if the quota is used up.
 2. `pip install -r requirements.txt`
-3. Run all cells (Jupyter "Run All", or the command below). A full run takes about 7-10 minutes.
+3. Run all cells (Jupyter "Run All", or `jupyter nbconvert --to notebook --execute final_analysis.ipynb --output final_analysis_run.ipynb`). A full run takes about 7-10 minutes.
 
-```bash
-git lfs install
-git clone https://github.com/chaeeun-P/AI_project.git
-cd AI_project
-pip install -r requirements.txt
-jupyter nbconvert --to notebook --execute final_analysis.ipynb --output final_analysis_run.ipynb
-```
-
-* The notebook reads `NF-UNSW-NB15-v2.csv` from the same folder, using a relative path. If Git LFS is not available, download the CSV from the original URL above and place it next to the notebook.
-* The full CSV is read in 300k-row chunks and concatenated in file order (no sampling), so the split matches the midterm. 16 GB RAM was enough on our laptop.
+* The notebook reads `NF-UNSW-NB15-v2.csv` from the same folder, using a relative path.
+* The full CSV is read in 300k-row chunks and concatenated in file order (no sampling), so the split matches the midterm. 16 GB RAM was enough on my laptop.
 * Rules followed:
   * `IPV4_SRC_ADDR`, `L4_SRC_PORT`, `IPV4_DST_ADDR`, `L4_DST_PORT`, `Label` and `Attack` are never inputs, leaving 39 numeric features.
   * The data is split 70/15/15, stratified, with `random_state=42`. No resampling is applied.
@@ -73,6 +66,6 @@ jupyter nbconvert --to notebook --execute final_analysis.ipynb --output final_an
 
 * The data is a 2015 lab dataset (synthetic benign traffic, a small fixed set of attacker hosts).
 * Perturbations are applied to NetFlow records, not to replayed packets.
-* The evasion generator is our own design, so adversarial-training results are optimistic for attacks generated the same way.
+* The evasion generator is a self-built design, so adversarial-training results are optimistic for attacks generated the same way.
 * The 12-byte timestamp shift is not propagated into packet-size histogram bins.
 * The adaptive attacker is a score-querying random search on a stratified sample of 4,000 test attacks. A smarter (e.g. gradient-guided) attacker could do better; a real attacker without score access would do worse.
